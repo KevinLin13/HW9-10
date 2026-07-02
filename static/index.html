@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Scrape Center - 精選電影目錄</title>
+  <!-- Google Fonts: Outfit & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  
+  <div class="glass-bg-container">
+    <div class="circle-blur blob-1"></div>
+    <div class="circle-blur blob-2"></div>
+  </div>
+
+  <header class="app-header">
+    <div class="container">
+      <div class="logo">
+        <i class="fa-solid fa-film logo-icon"></i>
+        <h1>Scrape<span>Center</span></h1>
+      </div>
+      <p class="subtitle">探索精彩電影，享受極致視覺盛宴。整合前十頁共 100 部精選大片。</p>
+    </div>
+  </header>
+
+  <main class="app-main container">
+    <!-- Controls section: Search, Filters, Sort -->
+    <section class="controls-panel">
+      <div class="search-sort-row">
+        <!-- Search bar -->
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="search-input" placeholder="搜尋中文片名、英文片名或國家地區...">
+          <button id="clear-search" class="clear-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <!-- Sorting -->
+        <div class="sort-box">
+          <label for="sort-select"><i class="fa-solid fa-sort-amount-down"></i> 排序：</label>
+          <select id="sort-select">
+            <option value="score-desc">評分：由高到低</option>
+            <option value="score-asc">評分：由低到高</option>
+            <option value="duration-desc">片長：由長到短</option>
+            <option value="duration-asc">片長：由短到長</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <!-- Minimum Rating Slider -->
+        <div class="rating-filter">
+          <span><i class="fa-solid fa-star star-icon"></i> 最低評分：<span id="rating-val">0.0</span></span>
+          <input type="range" id="rating-slider" min="0" max="10" step="0.5" value="0">
+        </div>
+        
+        <!-- Quick stats -->
+        <div class="stats-box">
+          已篩選出 <span id="filtered-count">0</span> / 100 部電影
+        </div>
+      </div>
+
+      <!-- Categories filter -->
+      <div class="categories-panel">
+        <span class="category-label"><i class="fa-solid fa-tags"></i> 類別篩選：</span>
+        <div class="categories-container" id="categories-container">
+          <button class="cat-btn active" data-category="all">全部</button>
+          <!-- Categories buttons will be generated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Movies grid container -->
+    <section class="movies-grid" id="movies-grid">
+      <!-- Cards will be populated by JS -->
+      <div class="loader">
+        <div class="spinner"></div>
+        <p>載入電影資料中...</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>&copy; 2026 Scrape Center. Powered by FastAPI & Vanilla CSS.</p>
+    </div>
+  </footer>
+
+  <!-- Details Modal -->
+  <div class="modal-overlay" id="details-modal">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      <div class="modal-content">
+        <div class="modal-poster-side">
+          <img src="" alt="電影海報" id="modal-poster">
+        </div>
+        <div class="modal-info-side">
+          <div class="modal-header">
+            <h2 id="modal-title-cn">電影中文名稱</h2>
+            <h3 id="modal-title-en">Movie English Name</h3>
+          </div>
+          
+          <div class="modal-score-badge">
+            <span class="score-label">評分</span>
+            <span class="score-number" id="modal-score">9.5</span>
+            <div class="modal-stars" id="modal-stars"></div>
+          </div>
+          
+          <div class="modal-details-grid">
+            <div class="detail-item">
+              <span class="detail-label"><i class="fa-solid fa-tags"></i> 類別</span>
+              <span class="detail-val" id="modal-categories">劇情, 動作</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label"><i class="fa-solid fa-earth-asia"></i> 國家/地區</span>
+              <span class="detail-val" id="modal-region">法國</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label"><i class="fa-solid fa-clock"></i> 片長</span>
+              <span class="detail-val" id="modal-duration">110 分鐘</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label"><i class="fa-solid fa-calendar-days"></i> 上映時間</span>
+              <span class="detail-val" id="modal-release">1994-09-14</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <a href="" target="_blank" id="modal-detail-link" class="btn-primary">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> 前往詳情頁面
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Chat Assistant -->
+  <div class="chat-widget" id="chat-widget">
+    <!-- Toggle button -->
+    <button class="chat-toggle-btn" id="chat-toggle" title="電影小助手">
+      <i class="fa-solid fa-comments"></i>
+      <span class="chat-badge">AI</span>
+    </button>
+    
+    <!-- Chat window -->
+    <div class="chat-window" id="chat-window">
+      <div class="chat-header">
+        <div class="chat-header-info">
+          <i class="fa-solid fa-robot chatbot-icon"></i>
+          <div>
+            <h4>電影小助手</h4>
+            <span class="chat-status" id="chat-status"><span class="status-dot" id="chat-status-dot"></span> 載入中...</span>
+          </div>
+        </div>
+        <button class="chat-close-btn" id="chat-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-msg bot">
+          <div class="msg-bubble">
+            您好！我是您的電影小助手。👋 我收錄了 Scrape Center 100 部精選電影的完整資料，包含劇情簡介、評分、片長等。
+          </div>
+        </div>
+        <div class="chat-msg bot">
+          <div class="msg-bubble">
+            您可以問我類似下面的問題：
+            <ul style="margin-left: 16px; margin-top: 8px; font-size: 0.85rem; line-height: 1.4;">
+              <li>『霸王别姬在演什麼？』</li>
+              <li>『這個殺手不太冷有幾分？』</li>
+              <li>『有哪些好看的喜劇電影？』</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+      <form class="chat-input-area" id="chat-form">
+        <input type="text" id="chat-input" placeholder="輸入訊息..." autocomplete="off">
+        <button type="submit" id="chat-submit"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Script -->
+  <script src="/static/app.js"></script>
+</body>
+</html>

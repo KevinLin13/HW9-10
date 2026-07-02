@@ -1,0 +1,13 @@
+# Installer files
+OllamaSetup.exe
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Local cache and scraped pages
+pages/
+
+# IDE files
+.vscode/
+.idea/
